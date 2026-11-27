@@ -1,5 +1,4 @@
-import dotenv from 'dotenv';
-dotenv.config();
+import '../src/config/env';
 
 import { createApp } from '../src/app';
 import { repositories, getActiveDataSource } from '../src/repositories';

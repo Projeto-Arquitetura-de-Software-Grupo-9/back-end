@@ -1,18 +1,16 @@
 import fs from 'fs';
 import path from 'path';
 import { PrismaClient } from '@prisma/client';
-import dotenv from 'dotenv';
+import { env } from './env';
 import { TiDBHttpConfig } from './tidbHttpAdapter';
 
-dotenv.config();
-
 function parseTiDBConfig(): TiDBHttpConfig | null {
-  let host = process.env.DB_HOST || '';
-  let user = process.env.DB_USER || '';
-  let password = process.env.DB_PASSWORD || '';
-  let database = process.env.DB_NAME || '';
+  let host = env.DB_HOST;
+  let user = env.DB_USER;
+  let password = env.DB_PASSWORD;
+  let database = env.DB_NAME;
 
-  const rawUrl = process.env.DATABASE_URL || '';
+  const rawUrl = env.DATABASE_URL;
   if (rawUrl) {
     try {
       const parsed = new URL(rawUrl);
@@ -38,14 +36,14 @@ function parseTiDBConfig(): TiDBHttpConfig | null {
 }
 
 function buildDatabaseUrl(): string {
-  const host = process.env.DB_HOST || '';
-  const port = process.env.DB_PORT || '4000';
-  const user = process.env.DB_USER || '';
-  const password = process.env.DB_PASSWORD || '';
-  const dbName = process.env.DB_NAME || 'sgp_catolica';
+  const host = env.DB_HOST;
+  const port = env.DB_PORT;
+  const user = env.DB_USER;
+  const password = env.DB_PASSWORD;
+  const dbName = env.DB_NAME;
 
   let url =
-    process.env.DATABASE_URL ||
+    env.DATABASE_URL ||
     (host && user
       ? `mysql://${encodeURIComponent(user)}:${encodeURIComponent(password)}@${host}:${port}/${dbName}`
       : '');
@@ -62,7 +60,7 @@ function buildDatabaseUrl(): string {
     // On Vercel / serverless or if local .pem cert is absent, do NOT supply sslcert parameter.
     // Modern Linux runtime environments (like AWS Lambda on Vercel) already include
     // the ISRG Root X1 Let's Encrypt certificate in their trusted system root CA store.
-    if (process.env.VERCEL || !certExists) {
+    if (env.IS_VERCEL || !certExists) {
       url = url.replace(/([?&])sslcert=[^&]*(&|$)/, '$1').replace(/[?&]$/, '');
       if (!url.includes('sslaccept=')) {
         const separator = url.includes('?') ? '&' : '?';
@@ -85,7 +83,7 @@ function buildDatabaseUrl(): string {
 export const databaseUrl = buildDatabaseUrl();
 export const tidbConfig = parseTiDBConfig();
 const logLevels: ('warn' | 'error')[] =
-  process.env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error'];
+  env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error'];
 
 declare global {
   // eslint-disable-next-line no-var
@@ -107,7 +105,7 @@ export const prisma: PrismaClient =
     log: logLevels,
   });
 
-if (process.env.NODE_ENV !== 'production') {
+if (env.NODE_ENV !== 'production') {
   global.__prisma = prisma;
 }
 
@@ -124,8 +122,8 @@ export async function connectDatabase(): Promise<boolean> {
   try {
     await prisma.$connect();
     await prisma.$queryRaw`SELECT 1`;
-    const host = process.env.DB_HOST || 'configured-database';
-    const db = process.env.DB_NAME || 'sgp_catolica';
+    const host = env.DB_HOST || 'configured-database';
+    const db = env.DB_NAME || 'sgp_catolica';
     console.log(`✅ Connected to database: ${db} (${host})`);
     return true;
   } catch (err: any) {

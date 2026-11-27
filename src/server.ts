@@ -1,11 +1,12 @@
 import { createApp } from './app';
 import { connectDatabase } from './config/database';
+import { env } from './config/env';
 
-const PORT = process.env.PORT || 3001;
+const PORT = env.PORT;
 export const app = createApp();
 
 async function bootstrap() {
-  if (process.env.VERCEL) {
+  if (env.IS_VERCEL) {
     return;
   }
 
@@ -24,7 +25,7 @@ async function bootstrap() {
   });
 }
 
-if (!process.env.VERCEL) {
+if (!env.IS_VERCEL) {
   bootstrap();
 }
 

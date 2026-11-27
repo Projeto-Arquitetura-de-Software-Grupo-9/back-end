@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
+import { env } from '../config/env';
 
 export interface AuthenticatedUser {
   id: string;
@@ -13,11 +14,11 @@ export interface AuthenticatedRequest extends Request {
 }
 
 export function getJwtSecret(): string {
-  return process.env.JWT_SECRET || 'correge-jwt-secret-catolica-2026';
+  return env.JWT_SECRET;
 }
 
 export function signAuthToken(user: AuthenticatedUser): string {
-  const expiresIn = (process.env.JWT_EXPIRES_IN || '7d') as jwt.SignOptions['expiresIn'];
+  const expiresIn = env.JWT_EXPIRES_IN as jwt.SignOptions['expiresIn'];
   return jwt.sign(
     {
       id: user.id,

@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { IProfessorRepository } from '../repositories/interfaces/IProfessorRepository';
+import { env } from '../config/env';
 import {
   AuthenticatedRequest,
   getJwtSecret,
@@ -280,7 +281,7 @@ export class ProfessorController {
         { expiresIn: '15m' }
       );
 
-      if (!process.env.SMTP_HOST) {
+      if (!env.SMTP_HOST) {
         // Nunca simular envio nem vazar código de teste em produção
         void resetToken;
         res.status(503).json({

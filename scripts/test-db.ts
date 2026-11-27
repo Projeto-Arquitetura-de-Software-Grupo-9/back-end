@@ -1,17 +1,15 @@
-import dotenv from 'dotenv';
-dotenv.config();
-
 import fs from 'fs';
 import path from 'path';
+import { env } from '../src/config/env';
 import { prisma, databaseUrl } from '../src/config/database';
 
 async function main() {
   console.log('🔄 Conectando ao TiDB Cloud MySQL...');
-  console.log('Host:', process.env.DB_HOST);
-  console.log('Database:', process.env.DB_NAME);
+  console.log('Host:', env.DB_HOST);
+  console.log('Database:', env.DB_NAME);
   console.log('DATABASE_URL:', databaseUrl.replace(/:[^:@]+@/, ':****@'));
 
-  const configuredCa = process.env.CA || process.env.CA_PATH || 'prisma/isrgrootx1.pem';
+  const configuredCa = env.CA_PATH;
   const certPath = path.resolve(process.cwd(), configuredCa);
   const certExists = fs.existsSync(certPath);
   console.log(`🔒 Certificado CA (${certPath}):`, certExists ? 'Encontrado ✅' : 'Não encontrado ❌');

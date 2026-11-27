@@ -5,8 +5,8 @@ node_modules/
 dist/
 
 # Environment variables
-
-
+.env
+.env.local
 # Database
 prisma/*.db
 prisma/*.db-journal
